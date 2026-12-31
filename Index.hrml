@@ -416,7 +416,7 @@
     const CONFIG = {
       // Reemplaza con el número completo de Juan: código de país + número SIN "+" ni espacios.
       // Ejemplo para Venezuela (0412-1234567): "584121234567"
-      TELEFONO_WHATSAPP: "584120000000",
+      TELEFONO_WHATSAPP: "584142596109",
 
       NOMBRE_ELLA: "Karoline",
       NOMBRE_EL: "Juan",
