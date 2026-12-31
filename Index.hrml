@@ -1,0 +1,685 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Una carta muy especial 💌</title>
+
+  <!-- Tailwind CSS para estilos responsivos y modernos -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Tipografía romántica y cuerpo legible -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Configuración de fuentes personalizadas */
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+    .font-handwriting {
+      font-family: 'Dancing Script', cursive;
+    }
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(160deg, #fff5f7 0%, #ffe4ec 45%, #fff9f2 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Partículas ambientales de fondo */
+    @keyframes floatUpAmbient {
+      0% {
+        transform: translateY(105vh) rotate(0deg) scale(0.7);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.65;
+      }
+      85% {
+        opacity: 0.65;
+      }
+      100% {
+        transform: translateY(-10vh) rotate(360deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+    .ambient-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      animation: floatUpAmbient linear infinite;
+    }
+
+    /* Lluvia explosiva de flores y corazones */
+    @keyframes burstFall {
+      0% {
+        transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+        opacity: 1;
+      }
+      25% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(1.15) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+    .burst-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      animation: burstFall var(--dur, 1.8s) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+
+    /* Estilos del Sobre Animado */
+    .envelope-wrapper {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+    .envelope {
+      position: relative;
+      width: min(310px, 86vw);
+      height: 205px;
+      background: linear-gradient(145deg, #fff0f3 0%, #ffd6e0 100%);
+      border-radius: 14px;
+      box-shadow: 0 20px 45px -10px rgba(219, 39, 119, 0.25), 0 8px 18px -6px rgba(0, 0, 0, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      transition: transform 0.35s ease;
+    }
+    .envelope:hover {
+      transform: translateY(-4px) scale(1.02);
+    }
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 112px;
+      background: linear-gradient(180deg, #ffccd9 0%, #ffb3c6 100%);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s 0.35s;
+      z-index: 4;
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+      box-shadow: inset 0 2px 6px rgba(255,255,255,0.5);
+    }
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .envelope-pocket::before,
+    .envelope-pocket::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      width: 55%;
+      height: 100%;
+    }
+    .envelope-pocket::before {
+      left: 0;
+      background: linear-gradient(135deg, #ffe3ea 0%, #ffc8d7 100%);
+      clip-path: polygon(0 0, 100% 100%, 0 100%);
+    }
+    .envelope-pocket::after {
+      right: 0;
+      background: linear-gradient(225deg, #ffe3ea 0%, #ffc8d7 100%);
+      clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    }
+    .envelope-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 112px;
+      background: linear-gradient(0deg, #ffbecf 0%, #ffdbe5 100%);
+      clip-path: polygon(0 100%, 50% 0, 100% 100%);
+      z-index: 3;
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+      pointer-events: none;
+    }
+
+    /* Hoja interior que asoma al abrir */
+    .envelope-letter-preview {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 12px;
+      height: 165px;
+      background: #fffdfb;
+      border-radius: 10px;
+      z-index: 2;
+      box-shadow: 0 4px 12px rgba(190, 18, 60, 0.12);
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      border: 1px solid #ffe4ec;
+    }
+    .envelope.open .envelope-letter-preview {
+      transform: translateY(-95px);
+    }
+
+    /* Sello de cera en forma de corazón con brillo */
+    @keyframes heartbeat {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55), 0 8px 20px rgba(190, 18, 60, 0.35);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.1);
+        box-shadow: 0 0 0 14px rgba(225, 29, 72, 0), 0 10px 24px rgba(190, 18, 60, 0.45);
+      }
+    }
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      width: 66px;
+      height: 66px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #ff4d79 0%, #e11d48 55%, #9f1239 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      animation: heartbeat 1.8s ease-in-out infinite;
+      border: 2px solid rgba(255, 228, 236, 0.65);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .envelope.open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4);
+      pointer-events: none;
+    }
+
+    /* Animación de entrada de la tarjeta */
+    @keyframes cardAppear {
+      0% {
+        opacity: 0;
+        transform: translateY(36px) scale(0.94);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .card-appear {
+      animation: cardAppear 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Movimiento suave para el botón juguetón */
+    .btn-playful {
+      transition: left 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  top 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  transform 0.2s ease,
+                  box-shadow 0.2s ease;
+    }
+
+    /* Brillo sutil del toast */
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.9); }
+      15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
+    }
+    .toast-animate {
+      animation: toastPop 2.1s ease forwards;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col items-center justify-center px-4 py-8 select-none">
+
+  <!-- Contenedor de partículas ambientales de fondo -->
+  <div id="ambient-container" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+  <!-- Contenedor para notificaciones flotantes (toasts juguetones) -->
+  <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[90%] max-w-sm"></div>
+
+  <!-- PANTALLA 1: EL SOBRE CERRADO -->
+  <main id="screen-envelope" class="relative z-10 flex flex-col items-center justify-center text-center w-full max-w-md mx-auto">
+    <div class="mb-6 px-2">
+      <span class="inline-block px-4 py-1.5 rounded-full bg-white/75 backdrop-blur-sm text-rose-500 text-xs font-semibold tracking-widest uppercase shadow-sm border border-rose-100 mb-3">
+        Para ti ✨
+      </span>
+      <h1 id="envelope-title" class="font-handwriting text-4xl sm:text-5xl text-rose-700 leading-tight drop-shadow-sm">
+        Karoline, tienes una carta muy especial
+      </h1>
+    </div>
+
+    <!-- Sobre interactivo -->
+    <div id="envelope-trigger" class="envelope-wrapper my-4" role="button" tabindex="0" aria-label="Abrir carta especial">
+      <div id="envelope" class="envelope">
+        <div class="envelope-flap"></div>
+        <div class="envelope-letter-preview">
+          <span class="text-rose-400 text-2xl mb-1">💌</span>
+          <p class="font-handwriting text-xl text-rose-600">Con mucho cariño...</p>
+        </div>
+        <div class="envelope-pocket"></div>
+        <div class="envelope-bottom"></div>
+        <div class="wax-seal">
+          <svg class="w-8 h-8 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <p class="mt-6 text-rose-500/90 text-sm font-medium animate-pulse flex items-center gap-2">
+      <span>Toca el sobre para abrirla</span>
+      <span>💖</span>
+    </p>
+  </main>
+
+  <!-- PANTALLA 2: LA CARTA Y LA PREGUNTA -->
+  <section id="screen-letter" class="hidden relative z-10 w-full max-w-md mx-auto">
+    <div class="bg-white/90 backdrop-blur-md rounded-3xl shadow-2xl border border-rose-100/90 p-6 sm:p-8 text-center card-appear relative overflow-hidden">
+      <!-- Decoración superior -->
+      <div class="flex justify-center items-center gap-2 text-2xl mb-3">
+        <span>🌸</span><span>💖</span><span>🌸</span>
+      </div>
+
+      <h2 id="letter-greeting" class="font-script text-4xl sm:text-5xl text-rose-600 mb-4">
+        Para Karoline,
+      </h2>
+
+      <p id="letter-body" class="text-rose-900/85 text-base sm:text-[17px] leading-relaxed font-medium mb-5">
+        <!-- Se llena dinámicamente desde la configuración -->
+      </p>
+
+      <p id="letter-signature" class="font-handwriting text-2xl text-rose-600 mb-6">
+        Con todo cariño, Juan ❤️
+      </p>
+
+      <!-- Línea divisoria elegante -->
+      <div class="flex items-center justify-center gap-3 my-5">
+        <span class="h-px w-14 bg-gradient-to-r from-transparent to-rose-300"></span>
+        <span class="text-rose-400 text-sm">❤</span>
+        <span class="h-px w-14 bg-gradient-to-l from-transparent to-rose-300"></span>
+      </div>
+
+      <!-- La gran pregunta -->
+      <h3 class="font-handwriting text-4xl sm:text-5xl text-rose-700 font-bold mb-2">
+        ¿Quieres ser mi novia?
+      </h3>
+      <p id="playful-counter-hint" class="text-xs text-rose-400 font-semibold min-h-[18px] mb-5 transition-all"></p>
+
+      <!-- Botones de respuesta -->
+      <div id="buttons-area" class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+        <button
+          id="btn-yes"
+          type="button"
+          class="btn-playful w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-rose-600 text-white font-bold text-lg shadow-lg shadow-rose-300/60 hover:shadow-rose-400/70 active:scale-95 border border-rose-300/50 cursor-pointer"
+        >
+          ¡Sí, quiero! 💖
+        </button>
+
+        <button
+          id="btn-no"
+          type="button"
+          class="w-full sm:w-auto px-6 py-3 rounded-full bg-rose-50 text-rose-400 hover:text-rose-600 hover:bg-rose-100 font-semibold text-sm border border-rose-200/70 transition active:scale-95 cursor-pointer"
+        >
+          No
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 3: RESPUESTA RESPETUOSA SI ELIGE "NO" -->
+  <section id="screen-no" class="hidden relative z-10 w-full max-w-md mx-auto">
+    <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-rose-100 p-7 text-center card-appear">
+      <div class="text-5xl mb-3">🥺💕</div>
+      <h2 class="font-handwriting text-3xl sm:text-4xl text-rose-700 mb-3">
+        ¡Entiendo perfectamente!
+      </h2>
+      <p class="text-rose-900/80 text-base leading-relaxed mb-6">
+        Tómate todo el tiempo que necesites, igual me encanta compartir contigo y eres una persona muy especial para mí. ❤️
+      </p>
+      <div class="flex flex-col gap-3">
+        <button
+          id="btn-rethink"
+          type="button"
+          class="w-full py-3.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold shadow-md hover:shadow-lg transition active:scale-95 cursor-pointer"
+        >
+          Volver a pensarlo 💭
+        </button>
+        <a
+          id="link-whatsapp-no"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-3 rounded-full bg-rose-50 text-rose-600 font-semibold text-sm border border-rose-200 hover:bg-rose-100 transition active:scale-95 block"
+        >
+          Enviar respuesta por WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 4: CELEBRACIÓN FINAL Y REDIRECCIÓN A WHATSAPP -->
+  <section id="screen-celebration" class="hidden relative z-20 w-full max-w-md mx-auto">
+    <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-2 border-rose-200 p-7 sm:p-8 text-center card-appear">
+      <div class="text-5xl sm:text-6xl mb-3 animate-bounce">🎉❤️</div>
+      <h2 class="font-script text-5xl sm:text-6xl text-rose-600 mb-2">
+        ¡Felicitaciones!
+      </h2>
+      <p class="font-handwriting text-3xl text-rose-700 mb-3">
+        ¡Sabía que dirías que sí!
+      </p>
+      <p id="celebration-subtitle" class="text-rose-900/85 text-base font-medium leading-relaxed mb-6">
+        Ya eres oficialmente mi novia, Karoline 💕
+      </p>
+
+      <!-- Estado de redirección automática -->
+      <div class="bg-rose-50 rounded-2xl p-4 mb-5 border border-rose-100">
+        <p id="redirect-status" class="text-rose-600 text-sm font-semibold">
+          Abriendo WhatsApp para avisarle a Juan en <span id="countdown">3</span>s...
+        </p>
+      </div>
+
+      <!-- Botón directo por si el navegador bloquea la redirección automática -->
+      <a
+        id="link-whatsapp-yes"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center gap-2 w-full py-4 px-6 rounded-full bg-gradient-to-r from-emerald-500 to-green-600 text-white font-bold text-base shadow-lg shadow-emerald-200 hover:shadow-emerald-300 transition active:scale-95"
+      >
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+        </svg>
+        <span>Enviar respuesta a Juan por WhatsApp</span>
+      </a>
+    </div>
+  </section>
+
+  <script>
+    // =========================================================================
+    // ⚙️ CONFIGURACIÓN PRINCIPAL (Edita estos datos antes de subir la página)
+    // =========================================================================
+    const CONFIG = {
+      // Reemplaza con el número completo de Juan: código de país + número SIN "+" ni espacios.
+      // Ejemplo para Venezuela (0412-1234567): "584121234567"
+      TELEFONO_WHATSAPP: "584120000000",
+
+      NOMBRE_ELLA: "Karoline",
+      NOMBRE_EL: "Juan",
+
+      // Mensaje bonito que aparece dentro de la carta antes de la pregunta
+      MENSAJE_CARTA:
+        "Desde que llegaste a mi vida, cada día se ha vuelto más bonito y especial. Me encanta tu sonrisa, tu forma de ser y cada momento que compartimos juntos. Hoy quiero dar este paso tan importante porque contigo quiero seguir creando recuerdos inolvidables.",
+
+      // Mensaje que se enviará automáticamente al WhatsApp de Juan si ella dice SÍ
+      MENSAJE_WHATSAPP_SI:
+        "¡Hola Juan! Sí quiero ser tu novia 💖🌸 ¡Me encantó la sorpresa!",
+
+      // Mensaje opcional si ella presiona "No" y decide escribir por WhatsApp
+      MENSAJE_WHATSAPP_NO:
+        "Hola Juan, gracias por la carta tan bonita. Por ahora quiero tomarme un tiempo para pensarlo ❤️"
+    };
+    // =========================================================================
+
+    // Referencias a elementos del DOM
+    const screenEnvelope = document.getElementById("screen-envelope");
+    const screenLetter = document.getElementById("screen-letter");
+    const screenNo = document.getElementById("screen-no");
+    const screenCelebration = document.getElementById("screen-celebration");
+
+    const envelopeTrigger = document.getElementById("envelope-trigger");
+    const envelopeEl = document.getElementById("envelope");
+    const btnYes = document.getElementById("btn-yes");
+    const btnNo = document.getElementById("btn-no");
+    const btnRethink = document.getElementById("btn-rethink");
+    const playfulHint = document.getElementById("playful-counter-hint");
+    const toastContainer = document.getElementById("toast-container");
+    const ambientContainer = document.getElementById("ambient-container");
+
+    const linkWhatsappYes = document.getElementById("link-whatsapp-yes");
+    const linkWhatsappNo = document.getElementById("link-whatsapp-no");
+    const redirectStatus = document.getElementById("redirect-status");
+    const countdownEl = document.getElementById("countdown");
+
+    // Estado de la mecánica juguetona del botón "Sí"
+    let yesTaps = 0;
+    let isEnvelopeOpening = false;
+    let celebrationInterval = null;
+
+    // Inicializar textos dinámicos y enlaces de WhatsApp
+    function initContent() {
+      document.getElementById("envelope-title").textContent =
+        `${CONFIG.NOMBRE_ELLA}, tienes una carta muy especial`;
+      document.getElementById("letter-greeting").textContent =
+        `Para ${CONFIG.NOMBRE_ELLA},`;
+      document.getElementById("letter-body").textContent = CONFIG.MENSAJE_CARTA;
+      document.getElementById("letter-signature").textContent =
+        `Con todo cariño, ${CONFIG.NOMBRE_EL} ❤️`;
+      document.getElementById("celebration-subtitle").textContent =
+        `Ya eres oficialmente mi novia, ${CONFIG.NOMBRE_ELLA} 💕`;
+
+      const urlYes = `https://wa.me/${CONFIG.TELEFONO_WHATSAPP}?text=${encodeURIComponent(CONFIG.MENSAJE_WHATSAPP_SI)}`;
+      const urlNo = `https://wa.me/${CONFIG.TELEFONO_WHATSAPP}?text=${encodeURIComponent(CONFIG.MENSAJE_WHATSAPP_NO)}`;
+
+      linkWhatsappYes.href = urlYes;
+      linkWhatsappNo.href = urlNo;
+      linkWhatsappYes.querySelector("span").textContent =
+        `Enviar respuesta a ${CONFIG.NOMBRE_EL} por WhatsApp`;
+    }
+
+    // Crear partículas ambientales suaves de fondo
+    function startAmbientParticles() {
+      const symbols = ["🌸", "💗", "✨", "🌷", "💕"];
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement("span");
+        el.className = "ambient-particle";
+        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        el.style.left = `${Math.random() * 96}%`;
+        el.style.fontSize = `${14 + Math.random() * 16}px`;
+        el.style.animationDuration = `${8 + Math.random() * 8}s`;
+        el.style.animationDelay = `${Math.random() * 8}s`;
+        ambientContainer.appendChild(el);
+      }
+    }
+
+    // Explosión de flores y corazones
+    function triggerBurst(originX, originY, count = 28) {
+      const items = ["🌸", "🌹", "🌺", "🌷", "❤️", "💕", "💖", "✨"];
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement("span");
+        p.className = "burst-particle";
+        p.textContent = items[Math.floor(Math.random() * items.length)];
+        p.style.left = `${originX}px`;
+        p.style.top = `${originY}px`;
+        p.style.fontSize = `${18 + Math.random() * 20}px`;
+
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 90 + Math.random() * 220;
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance + 80; // ligera caída por gravedad
+        const rot = (Math.random() - 0.5) * 540;
+        const dur = 1.2 + Math.random() * 1.1;
+
+        p.style.setProperty("--tx", `${tx}px`);
+        p.style.setProperty("--ty", `${ty}px`);
+        p.style.setProperty("--rot", `${rot}deg`);
+        p.style.setProperty("--dur", `${dur}s`);
+
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), dur * 1000 + 100);
+      }
+    }
+
+    // Mostrar notificación flotante (toast) sin usar alert()
+    function showToast(message) {
+      toastContainer.innerHTML = "";
+      const toast = document.createElement("div");
+      toast.className =
+        "toast-animate fixed left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md text-rose-600 font-bold text-sm px-5 py-3 rounded-full shadow-xl border border-rose-200 whitespace-nowrap text-center";
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
+    }
+
+    // Mover el botón "Sí" a una posición aleatoria segura dentro de la pantalla móvil
+    function moveYesButtonSafely() {
+      // Asegurarnos de que el botón esté en posición fixed en el body para moverse libremente
+      if (btnYes.parentElement !== document.body) {
+        const rect = btnYes.getBoundingClientRect();
+        document.body.appendChild(btnYes);
+        btnYes.style.position = "fixed";
+        btnYes.style.zIndex = "45";
+        btnYes.style.width = "auto";
+        btnYes.style.left = `${rect.left}px`;
+        btnYes.style.top = `${rect.top}px`;
+      }
+
+      const btnRect = btnYes.getBoundingClientRect();
+      const padding = 20;
+      const topSafe = 86; // Evita solaparse con el toast superior
+
+      const maxX = Math.max(padding, window.innerWidth - btnRect.width - padding);
+      const maxY = Math.max(topSafe, window.innerHeight - btnRect.height - padding);
+
+      let newX = padding + Math.random() * (maxX - padding);
+      let newY = topSafe + Math.random() * (maxY - topSafe);
+
+      // Evitar que se quede exactamente en el mismo lugar
+      if (Math.abs(newX - btnRect.left) < 40 && Math.abs(newY - btnRect.top) < 40) {
+        newX = newX < window.innerWidth / 2 ? maxX - 10 : padding + 10;
+        newY = newY < window.innerHeight / 2 ? maxY - 20 : topSafe + 20;
+      }
+
+      // Usar requestAnimationFrame para asegurar transición fluida
+      requestAnimationFrame(() => {
+        btnYes.style.left = `${Math.round(newX)}px`;
+        btnYes.style.top = `${Math.round(newY)}px`;
+      });
+    }
+
+    // Abrir el sobre y mostrar la carta
+    function handleOpenEnvelope() {
+      if (isEnvelopeOpening) return;
+      isEnvelopeOpening = true;
+
+      envelopeEl.classList.add("open");
+      const rect = envelopeEl.getBoundingClientRect();
+      triggerBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 34);
+
+      setTimeout(() => {
+        screenEnvelope.classList.add("hidden");
+        screenLetter.classList.remove("hidden");
+      }, 950);
+    }
+
+    // Manejar clics en el botón "¡Sí, quiero!"
+    function handleYesClick(e) {
+      yesTaps += 1;
+      const rect = btnYes.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      if (yesTaps === 1) {
+        triggerBurst(cx, cy, 14);
+        showToast("¡Casi me atrapas! Tócame otra vez 😉 (1/3)");
+        playfulHint.textContent = "¡Intento 1 de 3! Atrapa el botón 💕";
+        moveYesButtonSafely();
+      } else if (yesTaps === 2) {
+        triggerBurst(cx, cy, 18);
+        showToast("¡Un poquito más, ya casi! 💕 (2/3)");
+        playfulHint.textContent = "¡Intento 2 de 3! Un toque más 💖";
+        moveYesButtonSafely();
+      } else {
+        // 3er toque: ¡Éxito total!
+        btnYes.style.display = "none";
+        showCelebration();
+      }
+    }
+
+    // Pantalla de celebración final + redirección a WhatsApp
+    function showCelebration() {
+      screenLetter.classList.add("hidden");
+      screenNo.classList.add("hidden");
+      screenCelebration.classList.remove("hidden");
+
+      // Explosión inicial grande
+      triggerBurst(window.innerWidth / 2, window.innerHeight / 2, 42);
+
+      // Lluvia continua de celebración
+      celebrationInterval = setInterval(() => {
+        const rx = window.innerWidth * (0.15 + Math.random() * 0.7);
+        const ry = window.innerHeight * (0.2 + Math.random() * 0.5);
+        triggerBurst(rx, ry, 14);
+      }, 1300);
+
+      // Cuenta regresiva y apertura automática de WhatsApp
+      let secondsLeft = 3;
+      countdownEl.textContent = secondsLeft;
+      const waUrl = `https://wa.me/${CONFIG.TELEFONO_WHATSAPP}?text=${encodeURIComponent(CONFIG.MENSAJE_WHATSAPP_SI)}`;
+
+      const timer = setInterval(() => {
+        secondsLeft -= 1;
+        if (secondsLeft > 0) {
+          countdownEl.textContent = secondsLeft;
+        } else {
+          clearInterval(timer);
+          redirectStatus.textContent = `¡Listo! Si no se abrió solo, toca el botón verde de abajo 💚`;
+          try {
+            window.location.href = waUrl;
+          } catch (err) {
+            // El botón verde directo sirve como respaldo
+          }
+        }
+      }, 1000);
+    }
+
+    // Eventos
+    envelopeTrigger.addEventListener("click", handleOpenEnvelope);
+    envelopeTrigger.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handleOpenEnvelope();
+      }
+    });
+
+    btnYes.addEventListener("click", handleYesClick);
+
+    btnNo.addEventListener("click", () => {
+      screenLetter.classList.add("hidden");
+      screenNo.classList.remove("hidden");
+      if (btnYes.parentElement === document.body) {
+        btnYes.style.display = "none";
+      }
+    });
+
+    btnRethink.addEventListener("click", () => {
+      screenNo.classList.add("hidden");
+      screenLetter.classList.remove("hidden");
+      if (btnYes.parentElement === document.body) {
+        btnYes.style.display = "inline-flex";
+        moveYesButtonSafely();
+      }
+    });
+
+    // Arranque seguro
+    window.addEventListener("DOMContentLoaded", () => {
+      initContent();
+      startAmbientParticles();
+    });
+  </script>
+</body>
+</html>
+```
